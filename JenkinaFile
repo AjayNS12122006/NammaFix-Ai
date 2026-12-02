@@ -1,0 +1,36 @@
+pipeline{
+    agent any
+    stages{
+        stage('git fetch'){
+            steps{
+                git branch: 'main', credentialsId: 'github-pat', url: 'https://github.com/AjayNS12122006/NammaFix-Ai.git'
+
+            }
+        }
+        stage('Build'){
+            steps{
+                sh 'docker compose -f docker-compose.yml build'
+            }
+
+        }
+        stage('Run'){
+            steps{
+                sh 'docker compose up -d'
+            }
+
+        }
+        stage('docker hub push'){
+          steps{
+            withCredentials([usernamePassword(credentialsId: 'dockerhub-pat', passwordVariable: 'Docker_pass', usernameVariable: 'Docker_user')]) 
+                  {
+                 sh 'echo "$Docker_pass" | docker login -u "$Docker_user" --password-stdin'
+
+                 sh 'docker tag nammafix-backend:latest "$Docker_user/nammafix-backend:latest"'
+                 sh 'docker tag nammafix-frontend:latest "$Docker_user/nammafix-frontend:latest"'
+
+                 sh 'docker push "$Docker_user/nammafix-backend:latest"'
+                 sh 'docker push "$Docker_user/nammafix-frontend:latest"'
+                }
+        } }
+    }
+}
