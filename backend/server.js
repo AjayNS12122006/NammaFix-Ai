@@ -1607,7 +1607,7 @@ app.use((error, req, res, next) => {
 // Connect to MongoDB before accepting requests
 connectMongo()
   .then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`NammaFix AI backend listening on http://localhost:${PORT}`);
       console.log(`Client origin configured for ${CLIENT_URL}`);
       console.log(`Database mode: ${mongoStatus.mode}`);
